@@ -1,0 +1,62 @@
+# ==========================================
+# MediOrchestrate — .gitignore
+# ==========================================
+
+# Environment / Secrets (never commit real .env or credential files)
+.env
+.env.*
+!.env.example
+
+# Backups, database dumps & archives
+backups/
+*.backup
+*.bak
+*.dump
+*.sql.gz
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local MIMIC-IV raw data
+*.csv.gz
+*.csv
+
+# Local logs / temporary files
+*.log
+*.tmp
+
+# Legacy UI backups and archived files
+ui/*.backup*
+ui/ui_index_slot_selection.html
+
+# Local legacy diagnostic and test scripts
+/test_db.py
+/test_orchestrator.py
+/agents/diagnostic_rebook.py

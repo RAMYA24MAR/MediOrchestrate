@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediOrchestrate — Hospital Care Coordination</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+  <!-- Initial Session Check Loader -->
+  <div id="bootLoader" class="boot-loader" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Checking session with MediOrchestrate backend…</span>
+  </div>
+
+  <!-- =====================================================================
+       LOGIN VIEW (REAL POST /auth/login)
+       ===================================================================== -->
+  <section id="loginView" class="login-view hidden" aria-label="Sign in to MediOrchestrate">
+    <div class="login-brand-panel">
+      <div class="login-logo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M3 12h18"/>
+            <rect x="4" y="4" width="16" height="16" rx="4" stroke-opacity="0.45"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-name">MediOrchestrate</div>
+          <div class="brand-tagline">Agentic Care Coordination Layer</div>
+        </div>
+      </div>
+
+      <div class="login-hero">
+        <h1>Autonomous care coordination with human clinical control.</h1>
+        <p>
+          A unified multi-agent AI layer built on top of your Hospital Management System—combining
+          deterministic orchestration, RAG-grounded policy knowledge, PostgreSQL operational truth,
+          and explicit human approval workflows.
+        </p>
+        <ul class="login-pillars">
+          <li><span class="pillar-dot" aria-hidden="true"></span><span>Seven specialized agents coordinated through a deterministic orchestrator</span></li>
+          <li><span class="pillar-dot" aria-hidden="true"></span><span>Human-in-the-loop approval enforced strictly outside LLM authority</span></li>
+          <li><span class="pillar-dot" aria-hidden="true"></span><span>Transaction-safe PostgreSQL operations with verifiable audit logging</span></li>
+          <li><span class="pillar-dot" aria-hidden="true"></span><span>Local Ollama LLM &amp; semantic RAG retrieval—zero external AI lock-in</span></li>
+        </ul>
+      </div>
+
+      <div class="login-footnote">
+        Authorized hospital staff demonstration environment. Synthetic operational scheduling data
+        paired with deidentified clinical reference records.
+      </div>
+    </div>
+
+    <div class="login-form-panel">
+      <div class="login-card">
+        <h2>Staff Sign In</h2>
+        <p class="subtitle">Authenticate with your MediOrchestrate account to continue.</p>
+
+        <div id="loginAlert" class="alert alert-danger hidden" role="alert" aria-live="assertive"></div>
+
+        <form id="loginForm" novalidate autocomplete="on">
+          <div class="field">
+            <label class="label" for="loginUsername">Username</label>
+            <input
+              id="loginUsername"
+              name="username"
+              type="text"
+              class="input"
+              placeholder="Enter your username"
+              autocomplete="username"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label class="label" for="loginPassword">Password</label>
+            <div class="password-wrap">
+              <input
+                id="loginPassword"
+                name="password"
+                type="password"
+                class="input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+              <button
+                type="button"
+                id="togglePasswordBtn"
+                class="password-toggle"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block">
+            Sign in
+          </button>
+        </form>
+
+        <div class="login-meta">
+          <span id="loginApiStatus" class="mono">Checking API…</span>
+          <span>Bearer session auth</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       AUTHENTICATED APPLICATION SHELL
+       ===================================================================== -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar (15 Modules) -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18M3 12h18"/>
+            </svg>
+          </span>
+          <div>
+            <span class="brand-name">MediOrchestrate</span>
+            <span class="brand-sub">Care Coordination Console</span>
+          </div>
+        </div>
+        <button type="button" id="sidebarCloseBtn" class="sidebar-close" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Hospital modules">
+        <div class="nav-section-label">Overview</div>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-view="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span>Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="assistant">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>AI Assistant</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="nav-section-label">Clinical &amp; Patients</div>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-view="patients">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Patients</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="history">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              <span>Clinical History</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="safety">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              <span>Prescription Safety</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="coordination">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>Care Coordination</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="nav-section-label">Scheduling &amp; Operations</div>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-view="appointments">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>Appointments</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="booking">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="12" y1="13" x2="12" y2="19"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+              <span>New Booking</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="rebooking">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Rebooking</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="approvals">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Approvals</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="resources">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              <span>Resource Management</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="nav-section-label">Knowledge &amp; Governance</div>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-view="knowledge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Knowledge Base</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="audit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+              <span>Audit Logs</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>System Status</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <span id="sidebarAvatar" class="avatar" aria-hidden="true">--</span>
+          <div>
+            <div id="sidebarUserName" class="sidebar-user-name">Staff User</div>
+            <div id="sidebarUserRole" class="sidebar-user-role">—</div>
+          </div>
+        </div>
+        <button type="button" id="sidebarLogoutBtn" class="btn btn-sidebar-ghost btn-sm btn-block">
+          Sign out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menuToggleBtn" class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div class="page-heading">
+            <div id="pageBreadcrumb" class="breadcrumb">MediOrchestrate / Overview</div>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="headerSystemStatus" class="status-indicator" role="status" aria-live="polite" title="Live backend health status">
+            <span id="headerStatusDot" class="status-dot" aria-hidden="true"></span>
+            <span id="headerStatusText" class="status-indicator-label">Checking…</span>
+          </div>
+
+          <div class="user-chip">
+            <span id="headerAvatar" class="avatar" aria-hidden="true">--</span>
+            <div class="user-chip-text">
+              <span id="headerUserName" class="user-chip-name">—</span>
+              <span id="headerUserRole" class="user-chip-role">—</span>
+            </div>
+          </div>
+
+          <button type="button" id="headerLogoutBtn" class="btn btn-ghost btn-sm">
+            Sign out
+          </button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="content-area" tabindex="-1">
+        <!-- Populated dynamically by ui/app.js using real backend API data -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Accessible Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Confirm Action</h3>
+        <button type="button" id="modalCloseBtn" class="btn btn-ghost btn-sm" aria-label="Close modal">Close</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer">
+        <button type="button" id="modalCancelBtn" class="btn btn-ghost btn-sm">Cancel</button>
+        <button type="button" id="modalConfirmBtn" class="btn btn-primary btn-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/static/app.js"></script>
+  <script src="/static/modules_clinical.js"></script>
+  <script src="/static/modules_ops.js"></script>
+</body>
+</html>
